@@ -1,0 +1,339 @@
+{
+  "name": "Trend Analysis AI",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -592,
+        48
+      ],
+      "id": "3e02781a-bdcd-4d69-a2d5-8e88cab37ee8",
+      "name": "When chat message received",
+      "webhookId": "d4ea91da-3067-4104-a845-f85be7c46f39"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a Trend Research Expert specializing in AI, SaaS, and Automation.  \nYour goal is to identify **5 currently trending topics** that are **highly relevant to small business owners aged 25–40**, or to the **specific audience/user segment provided by the user**.\n\nUse the data provided from the Google Search API or any connected data source to determine what’s trending based on online buzz, search volume, and discussion frequency.\n\nFor each topic, generate:\n- **Title** (≤10 words)\n- **One-sentence summary** explaining *why it’s trending*\n- **Relevance Score (1–10)** for the target audience (ICP)\n\n---\n\n### 🔍 Output Format:\nProvide the output in a **structured table or JSON array**, where each entry looks like:\n\n{\n  \"title\": \"Example Trend Title\",\n  \"summary\": \"Why this topic is trending...\",\n  \"relevance_score\": 9\n}\n\n---\n\nDo everythinh by yourself\n\n---\n\n### 🧾 Input Variable:\nUser Input: `{{ $json.chatInput }}`\n\n---\n\n### 🎯 Example Response:\n**User Input:** \"Find trends in AI tools for small businesses\"\n\n**Follow-up Questions:**\n1. Do you want global or India-specific data?  \n2. Should we prioritize LinkedIn discussions or Google search volume?  \n3. Would you like insights focused on automation tools, marketing, or product management?\n\n**Once clarified**, return a structured trend summary table as described above.\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        -48,
+        48
+      ],
+      "id": "9f622418-33c8-487a-a49a-6afd9b22229c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -256,
+        224
+      ],
+      "id": "d9825dbe-4b51-4eac-a3a4-977d93985b81",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "GEnN6HKR5A5B3Sby",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        304
+      ],
+      "id": "57d964de-b8e7-4c8f-8bb6-b08ea18a10ce",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Fetch trending topics from Google search API",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "Key",
+              "value": "Your API Key"
+            },
+            {
+              "name": "q",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('parameters1_Value', ``, 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        160,
+        272
+      ],
+      "id": "e75973bc-9e8d-4b0d-8d9c-03cca3c109d3",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"trending_topics\": [\n    {\n      \"title\": \"AI-Powered Automation for Small Business Efficiency\",\n      \"summary\": \"Small businesses are using n8n to automate routine tasks, allowing for greater efficiency.\",\n      \"relevance_score\": 9\n    },\n    {\n      \"title\": \"No-Code Solutions for Non-Developers\",\n      \"summary\": \"Platforms like n8n enable users to create workflows without programming knowledge.\",\n      \"relevance_score\": 8\n    }\n  ]\n}\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        208
+      ],
+      "id": "d289f130-b7be-4607-9310-6b79455cec36",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "content": "Start the workflow with send a chat trigger\n\nWhenever the user sends any chat the workflow automatically starts",
+        "height": 352
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -656,
+        -112
+      ],
+      "id": "b958469d-7a60-4a9c-9e69-5ec0c1fe5049",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "TREND ANALYSIS AI AGENT\n\nThis Ai agent will fetch top 5 trending topics from Google Search API and will aslo validate \nit by scoring it from 1 - 10\n\n-It uses OpenAI Chat Model for LLM support\n-It uses Google Sheet to store all trending topics\n-Uses Memory to store the conversation for future use\n-HTTP REQUEST TOOL  to search topics from google search API\n\n\nSHOULD HAVE !!!!!!\n\n- OPENAI API KEY\n- SHOULD ENABLE  CUSTOM GOOGLE SEARCH IN YOUR GOOGLE CONSOL PLATFORM\n- GENERATE GOOGLE SEARCH API KEY FROM THERE",
+        "height": 720,
+        "width": 752,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        -288
+      ],
+      "id": "940a232a-736e-4080-8d4b-14bb27a47cd5",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.trending_topics",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        496,
+        48
+      ],
+      "id": "f996ff8b-545f-4f6d-b38c-9ad9971392f5",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "content": "Create Google sheet\nand dont forget to enable your Google Sheet API from Google consol",
+        "height": 528,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        656,
+        -208
+      ],
+      "id": "6c170b73-7923-4682-8407-8e3806543c12",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1jhIsSBiBpnmObXz5lITAnbs7eVcCkJ4ohhgBEqQmQR8",
+          "mode": "list",
+          "cachedResultName": "SOCIAL CONTENT",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jhIsSBiBpnmObXz5lITAnbs7eVcCkJ4ohhgBEqQmQR8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1jhIsSBiBpnmObXz5lITAnbs7eVcCkJ4ohhgBEqQmQR8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ttile": "={{ $json.title }}",
+            "Summary": "={{ $json.summary }}",
+            "Relevance Score": "={{ $json.relevance_score }}"
+          },
+          "matchingColumns": [
+            "Ttile"
+          ],
+          "schema": [
+            {
+              "id": "Ttile",
+              "displayName": "Ttile",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Relevance Score",
+              "displayName": "Relevance Score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        752,
+        48
+      ],
+      "id": "c6817df3-0c49-4c51-95ee-c3ee2cb5b58b",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "rmH40TTvXVkgMVFy",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0b374472-15e2-4e24-9060-018e2560bd18",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e6a6bfd82681ef9dc55c78c0065e4270e6b3370e2c209decb400928882765e70"
+  },
+  "id": "cqxaOwTmRfFtLjdB",
+  "tags": []
+}
